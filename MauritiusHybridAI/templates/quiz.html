@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Mauritius Hybrid AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .topic-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .question-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.1em;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        .question-type {
+            font-size: 0.8em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .options li {
+            margin: 10px 0;
+        }
+        
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .options label:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .tf-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .tf-options label {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tf-options input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .fill-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .fill-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .text-answer {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            min-height: 100px;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+        
+        .image-question {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .image-question img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .cognitive-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            margin-left: 10px;
+        }
+        
+        .cognitive-recall { background: #e3f2fd; color: #1976d2; }
+        .cognitive-comprehension { background: #e8f5e9; color: #388e3c; }
+        .cognitive-application { background: #fff3e0; color: #f57c00; }
+        
+        .marks-info {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        /* Drag and Drop Styles */
+        .drag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .drag-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .drag-item:active {
+            cursor: grabbing;
+        }
+        
+        .drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            min-height: 50px;
+            background: #f9f9f9;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        /* Image Labeling */
+        .labeling-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .labeling-container img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        
+        .label-point {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .label-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .label-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .label-btn.selected {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Preview Mode (Child View) */
+        .preview-mode .question {
+            background: #fffbeb;
+            border: 2px solid #ffc107;
+        }
+        
+        .preview-mode .btn {
+            background: #4caf50;
+        }
+        
+        /* Very Short Answer */
+        .very-short-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 60px;
+        }
+        
+        /* Matching Questions */
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .matching-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .matching-select {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            flex: 1;
+        }
+        
+        /* Ordering Questions */
+        .ordering-container {
+            margin: 15px 0;
+        }
+        
+        .ordering-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            cursor: move;
+        }
+        
+        .order-number {
+            background: #667eea;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .toolbar button {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .toolbar button:hover {
+            background: #e0e0e0;
+        }
+        
+        .export-btn {
+            background: #4caf50 !important;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="quiz-card">
+            <h1>📝 Quiz Time!</h1>
+            <div style="text-align: center;">
+                <span class="topic-badge">Topic: {{ topic }}</span>
+            </div>
+            <p class="marks-info">Total: {{ num_questions }} questions × 10 marks = {{ num_questions * 10 }} marks</p>
+            
+            <div class="toolbar">
+                <button onclick="togglePreview()" id="previewBtn">👁️ Preview Mode</button>
+                <button onclick="exportPDF()" class="export-btn">📄 Export PDF</button>
+            </div>
+            
+            <form method="POST" action="/submit_quiz" id="quizForm">
+                {% for q in questions %}
+                <div class="question" id="q{{ loop.index0 }}">
+                    <span class="question-number">{{ loop.index }}</span>
+                    <span class="question-type">{{ q.type }}</span>
+                    <span class="cognitive-badge cognitive-{{ q.cognitive_level|lower }}">{{ q.cognitive_level }}</span>
+                    
+                    <p class="question-text">{{ q.question_text }}</p>
+                    
+                    {% if q.type == "MCQ" %}
+                    <ul class="options">
+                        {% for opt in q.options %}
+                        <li>
+                            <label>
+                                <input type="radio" name="q{{ loop.index0 }}_option" value="{{ opt }}" required>
+                                {{ opt }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    
+                    {% elif q.type == "True/False" %}
+                    <div class="tf-options">
+                        <label>
+                            <input type="radio" name="q{{ loop.index0 }}_tf" value="True" required>
+                            True
+                        </label>
+                        <label>
+                            <input type="radio" name="q{{ loop.index0 }}_tf" value="False">
+                            False
+                        </label>
+                    </div>
+                    
+                    {% elif q.type in ["Fill in the Blank", "Fill"] %}
+                    <input type="text" class="fill-input" name="q{{ loop.index0 }}_fill" placeholder="Type your answer here..." required>
+                    
+                    {% elif q.type in ["Very Short Structured", "Very Short"] %}
+                    <textarea class="very-short-input" name="q{{ loop.index0 }}_text" placeholder="Give a brief answer (1-2 sentences)..." required></textarea>
+                    
+                    {% elif q.type in ["Short Answer", "Short"] %}
+                    <textarea class="text-answer" name="q{{ loop.index0 }}_text" placeholder="Write your answer here..." required></textarea>
+                    
+                    {% elif q.type == "Matching" %}
+                    <div class="matching-container">
+                        {% for i in range(4) %}
+                        <div class="matching-item">
+                            <span>Item {{ i+1 }}:</span>
+                            <select name="q{{ loop.index0 }}_match_{{ i }}" class="matching-select" required>
+                                <option value="">Select...</option>
+                                {% if q.options %}
+                                {% for opt in q.options %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% elif q.type == "Ordering" %}
+                    <div class="ordering-container" id="ordering_q{{ loop.index0 }}">
+                        {% set order_items = ['First', 'Second', 'Third', 'Fourth'] %}
+                        {% for item in order_items %}
+                        <div class="ordering-item" draggable="true">
+                            <span class="order-number">{{ loop.index }}</span>
+                            <span>{{ item }} - Drag to reorder</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="q{{ loop.index0 }}_order" value="">
+                    
+                    {% elif q.type == "Image-based Labeling" %}
+                    {% if q.image_filename %}
+                    <div class="image-question labeling-container">
+                        <img src="/static/images/{{ q.image_filename }}" alt="Label this image">
+                        <div class="label-point" style="top: 20%; left: 30%;">1</div>
+                        <div class="label-point" style="top: 40%; left: 50%;">2</div>
+                        <div class="label-point" style="top: 60%; left: 40%;">3</div>
+                    </div>
+                    {% endif %}
+                    <p>Click on a label number, then click the correct label below:</p>
+                    <div class="label-options">
+                        {% if q.options %}
+                        {% for opt in q.options %}
+                        <button type="button" class="label-btn" onclick="selectLabel(this)">{{ opt }}</button>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <input type="hidden" name="q{{ loop.index0 }}_label" value="">
+                    
+                    {% elif q.type == "Image-Essential" %}
+                    {% if q.paired_image %}
+                    <div class="image-question">
+                        <img src="/static/images/{{ q.paired_image.filename }}" alt="Question Image">
+                    </div>
+                    {% endif %}
+                    <input type="text" class="fill-input" name="q{{ loop.index0 }}_fill" placeholder="What do you see in the picture?" required>
+                    
+                    {% elif q.type == "Visual Reasoning" %}
+                    <div class="image-question">
+                        <p>Compare the images and answer the question above.</p>
+                    </div>
+                    <textarea class="text-answer" name="q{{ loop.index0 }}_text" placeholder="How are these images related?" required></textarea>
+                    
+                    {% elif q.type == "Drag and Drop Text" %}
+                    <p>Complete the sentence by dragging words:</p>
+                    <div class="drop-zone" id="drop_q{{ loop.index0 }}" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        Drop words here to complete: ______ ______
+                    </div>
+                    <div class="drag-container">
+                        {% if q.options %}
+                        {% for opt in q.options %}
+                        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="drag_{{ loop.index0 }}_{{ loop.index }}">{{ opt }}</div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <input type="hidden" name="q{{ loop.index0 }}_drag" value="">
+                    
+                    {% elif q.type == "Drag and Drop Image" %}
+                    <p>Drag the correct image that shows {{ topic }}:</p>
+                    <div class="drop-zone" id="drop_img_q{{ loop.index0 }}" ondrop="dropImage(event)" ondragover="allowDrop(event)">
+                        Drop the correct image here
+                    </div>
+                    <div class="drag-container">
+                        {% if q.options %}
+                        {% for opt in q.options %}
+                        <div class="drag-item" draggable="true" ondragstart="drag(event)" id="drag_img_{{ loop.index0 }}_{{ loop.index }}">{{ opt }}</div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <input type="hidden" name="q{{ loop.index0 }}_drag_img" value="">
+                    
+                    {% else %}
+                    <input type="text" class="fill-input" name="q{{ loop.index0 }}_text" placeholder="Type your answer" required>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn" id="submitBtn">Submit Answers 📝</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let previewMode = false;
+        
+        // Save answers to localStorage when changed
+        function saveAnswer(questionIndex, answer) {
+            const answers = JSON.parse(localStorage.getItem('quizAnswers') || '{}');
+            answers['q' + questionIndex] = answer;
+            localStorage.setItem('quizAnswers', JSON.stringify(answers));
+            
+            // Visual feedback that answer was saved
+            const questionDiv = document.getElementById('q' + questionIndex);
+            if (questionDiv) {
+                questionDiv.style.borderLeft = '4px solid #4caf50';
+            }
+        }
+        
+        // Load saved answers when page loads
+        window.onload = function() {
+            const savedAnswers = JSON.parse(localStorage.getItem('quizAnswers') || '{}');
+            for (const [key, value] of Object.entries(savedAnswers)) {
+                const qIndex = key.replace('q', '');
+                const inputs = document.querySelectorAll('input[name="q' + qIndex + '_option"]');
+                inputs.forEach(input => {
+                    if (input.value === value) {
+                        input.checked = true;
+                    }
+                });
+                
+                // Also restore other answer types
+                const textInputs = document.querySelectorAll('input[name="q' + qIndex + '_fill"], textarea[name="q' + qIndex + '_text"]');
+                textInputs.forEach(input => {
+                    input.value = value;
+                });
+            }
+        };
+        
+        // Add event listeners to all inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            // MCQ radio buttons
+            document.querySelectorAll('input[type="radio"][name$="_option"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const qIndex = this.name.replace('q', '').replace('_option', '');
+                    saveAnswer(qIndex, this.value);
+                });
+            });
+            
+            // True/False radio buttons
+            document.querySelectorAll('input[type="radio"][name$="_tf"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const qIndex = this.name.replace('q', '').replace('_tf', '');
+                    saveAnswer(qIndex, this.value);
+                });
+            });
+            
+            // Fill in the blank inputs
+            document.querySelectorAll('input[name$="_fill"]').forEach(input => {
+                input.addEventListener('input', function() {
+                    const qIndex = this.name.replace('q', '').replace('_fill', '');
+                    saveAnswer(qIndex, this.value);
+                });
+            });
+            
+            // Text inputs
+            document.querySelectorAll('textarea[name$="_text"]').forEach(textarea => {
+                textarea.addEventListener('input', function() {
+                    const qIndex = this.name.replace('q', '').replace('_text', '');
+                    saveAnswer(qIndex, this.value);
+                });
+            });
+        });
+        
+        function togglePreview() {
+            previewMode = !previewMode;
+            document.body.classList.toggle('preview-mode', previewMode);
+            document.getElementById('previewBtn').textContent = previewMode ? '👁️ Exit Preview' : '👁️ Preview Mode';
+            
+            const questions = document.querySelectorAll('.question');
+            questions.forEach(q => {
+                if (previewMode) {
+                    q.style.border = '3px solid #4caf50';
+                    q.style.background = '#e8f5e9';
+                } else {
+                    q.style.border = '';
+                    q.style.background = '';
+                }
+            });
+        }
+        
+        function exportPDF() {
+            const printWindow = window.open('', '_blank');
+            const questions = document.querySelectorAll('.question');
+            
+            let html = '<html><head><title>Quiz - {{ topic }}</title><style>body { font-family: Arial, sans-serif; padding: 20px; } h1 { text-align: center; } .question { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }</style></head><body>';
+            html += '<h1>📝 Quiz: {{ topic }}</h1><p>Name: ___________________ Date: __________</p>';
+            
+            questions.forEach((q, i) => {
+                const type = q.querySelector('.question-type').textContent;
+                const text = q.querySelector('.question-text').textContent;
+                html += '<div class="question"><strong>' + (i+1) + '. ' + type + '</strong><p>' + text + '</p><div style="border-bottom: 1px solid #333; margin: 20px 0;"></div></div>';
+            });
+            
+            html += '</body></html>';
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.target.classList.add('drag-over');
+        }
+        
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+        
+        function drop(ev) {
+            ev.preventDefault();
+            ev.target.classList.remove('drag-over');
+            var data = ev.dataTransfer.getData("text");
+            var item = document.getElementById(data);
+            if (item && ev.target.classList.contains('drop-zone')) {
+                ev.target.appendChild(item);
+            }
+        }
+        
+        function dropImage(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            var item = document.getElementById(data);
+            if (item && ev.target.classList.contains('drop-zone')) {
+                ev.target.appendChild(item);
+            }
+        }
+        
+        function selectLabel(btn) {
+            document.querySelectorAll('.label-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+    </script>
+</body>
+</html>

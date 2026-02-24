@@ -1,0 +1,31 @@
+# Mauritius Hybrid AI - Requirements
+# History & Geography Question Generation System
+
+# Core Flask
+flask>=2.3.0
+werkzeug>=2.3.0
+
+# PDF Processing
+PyMuPDF>=1.21.0
+pymupdf>=1.21.0
+
+# Vector Store & Search
+faiss-cpu>=1.7.0
+numpy>=1.24.0
+
+# Text Embeddings
+sentence-transformers>=2.2.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Image Processing
+Pillow>=9.5.0
+open-clip-torch>=0.2.0
+
+# Utilities
+python-magic>=0.4.27
+requests>=2.28.0
+
+# Development
+jupyter>=1.0.0
+ipython>=8.0.0

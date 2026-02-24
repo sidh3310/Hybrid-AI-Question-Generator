@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+ENV/
+env/
+.venv/
+MauritiusHybridAI/venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# FAISS Index Files (can be regenerated)
+*.faiss
+*.faiss-index
+
+# Pickle files (can be regenerated)
+*.pkl
+*.pickle
+
+# JSON metadata files (can be regenerated)
+*.json
+
+# Generated images from PDFs
+/static/images/*.jpeg
+/static/images/*.png
+/static/images/*.jpg
+MauritiusHybridAI/static/images/*.jpeg
+MauritiusHybridAI/static/images/*.png
+MauritiusHybridAI/static/images/*.jpg
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+Untitled-*.txt
+
+# Requirements (optional - uncomment if you want to exclude)
+# requirements.txt
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Flask
+instance/
+.webassets-cache
+
+# Distribution / packaging
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Large data files (textbooks should be external)
+MauritiusHybridAI/data/textbooks/*.pdf
